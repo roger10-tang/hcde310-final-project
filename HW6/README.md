@@ -10,4 +10,4 @@ This is a local prototype using one server process. The file lock protects reque
 
 The manual form temporarily stores courseName in each post. The final course/API integration should map posts to courseId as planned in P2. Interest records already use the P2 keys interestId, postId, and studentId.
 
-The course and weather APIs are connected in api.py, and each card shows the course's city and the hourly chance of rain. The final date-based browse flow, the team diagram and the final recording are not complete. The data folder is ignored by Git. Each person starts with an empty local app and creates their own test posts.
+The course and weather APIs are connected in api.py. Cards show the course's city and hourly chance of rain when those lookups succeed. Four screenshots and the team browse diagram are linked from progress.md. The interest action is explained in cc2_prep_rt.md. The final date-based browse page and meeting arrangements are left for P3. The data folder is ignored by Git, so each person starts with an empty local app and creates their own test posts.

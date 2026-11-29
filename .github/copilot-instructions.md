@@ -15,16 +15,14 @@ We're a pair of design students in HCDE 310, learning Python and Flask.
 - Don't change multiple files without telling us first.
 
 ## Our project
-We're building GolfFinderUW, a web app for UW students who want to find other students to play golf with near Seattle.
+We're building GolfFinderUW for UW student golfers whose friends are not free for a particular round, including club members planning rounds outside the regular meetup. The course, tee time, rain chance and interest count appear together so students can compare specific plans without searching a group chat.
 
 Students can:
 - Browse golf courses and student-posted tee times.
 - Post a tee time they found on a golf course booking website.
 - Tap "I'm interested" to show interest in joining a round.
 - See updated interest counts from other students.
-- Choose a date on the browse page, starting with today's date.
-- Choose a course from GolfCore or enter a course name and location manually.
-- Include an optional booking link in a tee-time post.
+- Enter a course name, date and time in the posting form.
 - Post only a future date and time.
 - Express or remove interest once through a browser session.
 
@@ -37,13 +35,23 @@ GolfCore provides course information, not live tee time availability. Open-Meteo
 
 The final interface does not need a course filter or rain-chance sorting.
 
-Interest and duplicate-interested-state are identified by browser session ID. Tapping "I'm interested" again removes that student's interest. The same browser session ID also represents the poster. Duplicate tee-time posts for the same course, date, and time are not allowed.
+For this prototype, studentId is a random browser session ID, not a real UW student ID. We do not use students.json or save student names, phone numbers, email addresses or other personal contact details. Counts represent browser sessions, not verified individual people. The same session ID identifies the poster. Tapping "I'm interested" again removes that session's interest. Duplicate tee-time posts for the same course, date, and time are not allowed.
 
-Past tee-time posts are deleted automatically. GolfCore failures should not prevent manually posted tee times from appearing when their course name and location are stored. If a manual course cannot provide GolfCore coordinates, show "Weather unavailable."
+"I'm interested" expresses an initial willingness to play. It does not reserve a booking or confirm attendance. The current interface has one interest action. Students enter tee times they found elsewhere; GolfCore supplies course information rather than live booking availability.
+
+The current post stores courseName. The course cache stores courseName, name, city, lat and lng. We dropped the address field from the P2 sketch because it is not returned by the response used here. Interests keep interestId, postId and studentId.
+
+GolfCore failures should not prevent manually posted tee times from appearing. Without course coordinates or a forecast, show "Weather unavailable."
+
+## Left for P3
+
+Finish the date-based browse page, connect posts to courseId, handle past posts, and check the live forecast and API key setup. Agree on a simple meeting-point and delay or cancellation update on the post without public contact information. Meeting arrangements are not implemented yet.
+
+The planned file responsibilities are in HANDOFF.md. We plan to test with a relatively new golfer, a club regular, and a student who often cannot find a friend free at the same time. The actual participants still need confirmation.
 
 ## Not decided yet
-- Whether students will have accounts or use display names.
-- Whether posted tee times should show the student's display name or remain unattributed.
+- Whether a later version needs accounts; the current prototype uses anonymous browser sessions.
+- The meeting-point and delay or cancellation update design.
 - Final details of the interface and additional features.
 
 ## Wrap up
