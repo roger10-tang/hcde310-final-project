@@ -1,0 +1,698 @@
+<title>GolfFinderUW</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one 68ch reading column; figures and data break out to a wider track.
+   Section heads are set like scorecard holes — mono numeral in a ruled cell. */
+:root{
+  --bg:#F6F8F4; --surface:#FFFFFF; --sunk:#EDF1EA;
+  --ink:#141A16; --muted:#5A6760; --hair:#D3DBCF;
+  --accent:#1F6B45; --accent-soft:#E2EFE6; --rain:#38617F; --rain-soft:#E3ECF2;
+  --shot:#FFFFFF;
+  --display:"Bricolage Grotesque","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --body:"IBM Plex Sans",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --data:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --col:68ch; --wide:1080px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101512; --surface:#171E1A; --sunk:#1D2621;
+  --ink:#E7EDE6; --muted:#9BAAA0; --hair:#2B352E;
+  --accent:#6FC296; --accent-soft:#1B2E23; --rain:#8FBEDC; --rain-soft:#18262F;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#101512; --surface:#171E1A; --sunk:#1D2621;
+  --ink:#E7EDE6; --muted:#9BAAA0; --hair:#2B352E;
+  --accent:#6FC296; --accent-soft:#1B2E23; --rain:#8FBEDC; --rain-soft:#18262F;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:var(--surface)}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--wide);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:var(--col)}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0}
+p{margin:0 0 1.1rem}
+a{color:var(--accent)}
+strong{font-weight:600}
+em{font-style:italic}
+
+/* ---- sticky bar ---- */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:19;background:var(--surface);border-bottom:1px solid var(--hair)}
+.bar .wrap{display:flex;align-items:center;gap:1.25rem;padding-block:.65rem;flex-wrap:wrap}
+.mark{font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-size:1rem;margin-right:auto}
+.mark span{color:var(--accent)}
+.bar nav{display:flex;gap:.9rem;flex-wrap:wrap}
+.bar nav a{font-family:var(--data);font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+.bar nav a:hover,.bar nav a:focus-visible{color:var(--accent)}
+
+/* ---- hero ---- */
+.hero{background:var(--surface);border-bottom:1px solid var(--hair)}
+.hero .wrap{padding-block:3.5rem 0}
+.eyebrow{font-family:var(--data);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 1.1rem}
+h1{font-size:clamp(2.6rem,7.5vw,4.6rem);line-height:.98;font-weight:800;letter-spacing:-.035em}
+.deck{font-size:clamp(1.05rem,2.4vw,1.3rem);color:var(--muted);max-width:52ch;margin:1.1rem 0 2.2rem;line-height:1.5}
+.shotbox{background:var(--shot);border:1px solid var(--hair);border-bottom:0;border-radius:10px 10px 0 0;padding:14px 14px 0;box-shadow:0 -1px 40px rgba(20,26,22,.09)}
+.shotbox img{border-radius:6px 6px 0 0;height:330px;object-fit:cover;object-position:top center;width:100%}
+
+/* ---- sections ---- */
+section{padding-block:3.75rem}
+section+section{border-top:1px solid var(--hair)}
+.head{display:flex;gap:1.1rem;align-items:baseline;margin-bottom:1.75rem}
+.hole{font-family:var(--data);font-size:.82rem;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid var(--hair);border-radius:5px;padding:.3rem .55rem;flex:none;letter-spacing:.04em}
+.head h2{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.08;letter-spacing:-.028em;font-weight:800}
+h3{font-size:1.28rem;letter-spacing:-.015em;margin:2.4rem 0 .7rem;font-weight:600}
+h4{font-size:1rem;margin:1.6rem 0 .5rem;font-weight:600}
+.lede{font-size:1.18rem;line-height:1.55;color:var(--ink)}
+ul,ol{margin:0 0 1.2rem;padding-left:1.2rem}
+li{margin-bottom:.4rem}
+
+/* ---- figures ---- */
+figure{margin:2rem 0}
+.frame{background:var(--shot);border:1px solid var(--hair);border-radius:10px;padding:16px;overflow:hidden}
+.frame img{border-radius:4px;margin-inline:auto}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.8rem;max-width:62ch;line-height:1.5}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem}
+.pair figure{margin:0}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}
+.trio figure{margin:0}
+.trio figcaption{font-size:.8rem}
+
+/* ---- quotes ---- */
+blockquote{margin:1.6rem 0;padding:.1rem 0 .1rem 1.3rem;border-left:3px solid var(--accent);font-size:1.07rem;line-height:1.55;color:var(--ink)}
+blockquote p:last-child{margin-bottom:0}
+blockquote cite{display:block;font-family:var(--data);font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-style:normal;margin-top:.6rem}
+
+/* ---- tables ---- */
+.scroll{overflow-x:auto;margin:1.4rem 0;border:1px solid var(--hair);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem;min-width:min(100%,460px)}
+th{text-align:left;font-family:var(--data);font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:.75rem .9rem;border-bottom:1px solid var(--hair);background:var(--sunk);white-space:nowrap}
+td{padding:.75rem .9rem;border-bottom:1px solid var(--hair);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+td:first-child{font-weight:500}
+.meta td:first-child{font-family:var(--data);font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;white-space:nowrap;width:1%}
+.num{font-family:var(--data);font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font-family:var(--data);font-size:.86em;background:var(--sunk);padding:.1em .38em;border-radius:4px}
+
+/* ---- callouts ---- */
+.note{background:var(--sunk);border:1px solid var(--hair);border-radius:10px;padding:1.15rem 1.3rem;margin:1.6rem 0}
+.note p:last-child{margin-bottom:0}
+.note .tag{font-family:var(--data);font-size:.67rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.45rem}
+.rainnote{background:var(--rain-soft);border-color:var(--hair)}
+.rainnote .tag{color:var(--rain)}
+
+/* ---- insight blocks ---- */
+.insight{border-top:1px solid var(--hair);padding-top:1.3rem;margin-top:1.8rem}
+.insight .n{font-family:var(--data);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:.35rem}
+.insight h3{margin:0 0 .6rem;font-size:1.15rem}
+
+/* ---- scorecard ---- */
+.card-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--hair);border:1px solid var(--hair);border-radius:10px;overflow:hidden;margin:1.8rem 0}
+.stat{background:var(--surface);padding:1.1rem 1rem}
+.stat b{display:block;font-family:var(--data);font-variant-numeric:tabular-nums;font-size:1.75rem;font-weight:600;line-height:1;letter-spacing:-.02em;color:var(--accent)}
+.stat span{display:block;font-size:.83rem;color:var(--muted);margin-top:.4rem;line-height:1.35}
+footer{border-top:1px solid var(--hair);padding-block:2.25rem 3rem;color:var(--muted);font-size:.88rem}
+@media (max-width:640px){
+  body{font-size:16px}
+  .shotbox img{height:230px}
+  .head{gap:.8rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="mark">GolfFinder<span>UW</span></div>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#challenge">Challenge</a>
+      <a href="#research">Research</a>
+      <a href="#defining">Defining</a>
+      <a href="#exploring">Exploring</a>
+      <a href="#solution">Solution</a>
+      <a href="#reflection">Reflection</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">HCDE 310 · University of Washington · Autumn 2026</p>
+    <h1>GolfFinderUW</h1>
+    <p class="deck">Helping UW students find a golf partner, compare tee times, and check the weather before heading out.</p>
+    <div class="shotbox">
+      <img src="images/cards.png" alt="The GolfFinderUW browse page showing two posted tee-time cards. Each card lists the course name, city, date and time, the chance of rain at that hour, the number of interested students, and an I'm interested button.">
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section id="overview">
+  <div class="head"><span class="hole">01</span><h2>Overview</h2></div>
+  <div class="col">
+    <p class="lede">GolfFinderUW is a web app that helps University of Washington students find other students to play golf with. Students can post a tee time they found, see the hourly rain forecast for that specific course and time, and express interest in joining a round.</p>
+    <p>The idea came from a familiar problem: finding an available tee time is one thing, but finding someone who is free to play is another.</p>
+  </div>
+
+  <div class="scroll" style="max-width:var(--col)">
+    <table class="meta">
+      <tbody>
+        <tr><td>Course</td><td>HCDE 310 — Introduction to Human–Computer Interaction Programming</td></tr>
+        <tr><td>School</td><td>University of Washington</td></tr>
+        <tr><td>Timeline</td><td>Autumn 2026 – ongoing</td></tr>
+        <tr><td>Team</td><td>2-person team project</td></tr>
+        <tr><td>My role</td><td>Concept development, interaction flows, API research, data modeling, and implementation</td></tr>
+        <tr><td>Tools</td><td>Python, Flask, Jinja2, JavaScript, JSON, pytest, Git/GitHub, Figma</td></tr>
+        <tr><td>APIs</td><td>GolfCore Course Data API, Open-Meteo Forecast API</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col">
+    <h3>My contributions</h3>
+    <ul>
+      <li>Creating concept sketches and user flow diagrams for all 3 initial ideas.</li>
+      <li>Developing mockups and interaction flows for the proposal.</li>
+      <li>Researching and documenting the GolfCore and Open-Meteo APIs.</li>
+      <li>Developing the data model, success criteria, and AI-use plan.</li>
+      <li>Implementing both API integrations, course caching, the browse route, and the tee-time posting route.</li>
+      <li>Building course and weather rendering in the page template.</li>
+      <li>Creating the system flow diagram and demo screenshots.</li>
+    </ul>
+    <p>My teammate, Roger, implemented the interest button, JSON persistence helpers, interest counts, live count polling, and the automated test suite.</p>
+
+    <h3>Project timeline</h3>
+  </div>
+  <div class="scroll" style="max-width:var(--col)">
+    <table>
+      <thead><tr><th>Date</th><th>Milestone</th></tr></thead>
+      <tbody>
+        <tr><td class="num">Oct 28, 2026</td><td>First Open-Meteo API call</td></tr>
+        <tr><td class="num">Early Nov</td><td>P1: 3 concept sketches, user flows, and app drafts</td></tr>
+        <tr><td class="num">Nov 22</td><td>P2 proposal submitted</td></tr>
+        <tr><td class="num">Nov 24</td><td>First end-to-end browser check</td></tr>
+        <tr><td class="num">Nov 26</td><td>GolfCore and Open-Meteo connected live</td></tr>
+        <tr><td class="num">Nov 28</td><td>Instructor critique and scope revision</td></tr>
+        <tr><td class="num">Nov 29</td><td>HW6 working checkpoint submitted</td></tr>
+        <tr><td class="num">Dec 4</td><td>Planned usability test with 3 UW student golfers</td></tr>
+        <tr><td class="num">December</td><td>P3 final project</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="challenge">
+  <div class="head"><span class="hole">02</span><h2>The Challenge</h2></div>
+  <div class="col">
+    <h3 style="margin-top:0">Finding a golf partner is harder than finding a tee time.</h3>
+    <p>The original problem came from a common situation for UW golfers: someone finds a tee time but still needs to figure out who is available to play.</p>
+    <p>As our team described it in the P2 proposal:</p>
+    <blockquote><p>Our app is for UW students who want to play golf near Seattle and need someone to play with. They might find a tee time on a course website and still have to text friends to see who's free.</p><cite>P2 proposal</cite></blockquote>
+    <p>I initially framed the problem this way:</p>
+    <blockquote><p>I started with a problem UW golfers run into when they want to play and can't find anyone who's free.</p><cite>P1 concept sketches</cite></blockquote>
+    <p>As the project developed, we narrowed the audience and clarified the situation we wanted to address:</p>
+    <blockquote><p>We are focusing on UW student golfers whose friends are not free for a particular round. This includes club members who want to play outside the scheduled meetup. The meetup gives them a regular place to play, while our app helps them find interest in another course and time.</p><cite>Revised framing</cite></blockquote>
+
+    <h3>Why existing options fall short</h3>
+    <h4>1. Group chats are temporary and difficult to browse.</h4>
+    <p>Finding a playing partner often means sending a message into a group chat and waiting for someone to respond. There is no persistent, browsable record of someone wanting to play at a particular course and time.</p>
+    <h4>2. Club meetups happen at a fixed time.</h4>
+    <p>The UW Golf Club meetup provides a regular opportunity to play, but it does not help someone who is available on a Tuesday afternoon or wants to visit a different course.</p>
+    <h4>3. Course booking websites solve the wrong part of the problem.</h4>
+    <p>Booking sites show tee-time availability, but they do not show whether another UW student wants to play at that time. They help students find a slot, not a partner.</p>
+
+    <h3>A second problem: unpredictable Seattle weather</h3>
+    <p>During the project, I also recognized that weather could influence whether a student chooses a particular round.</p>
+    <p>A generic Seattle forecast is not necessarily useful when comparing two tee times at different courses or different hours. Students need to know the rain probability at the course and time they are considering.</p>
+    <p>This became an important differentiator for GolfFinderUW.</p>
+    <div class="note rainnote">
+      <span class="tag">The problem I set out to address</span>
+      <p>Finding a tee time is easy. Finding someone to play it with — and knowing whether it's going to rain on you — is the part nobody has built for students.</p>
+    </div>
+  </div>
+</section>
+
+<section id="research">
+  <div class="head"><span class="hole">03</span><h2>Research</h2></div>
+  <div class="col">
+    <p class="lede">I approached research through technical feasibility investigation, secondary research, and expert critique.</p>
+    <div class="note">
+      <span class="tag">Scope of this section</span>
+      <p>I had not conducted user interviews or observations at this project checkpoint. A usability test with 3 UW student golfers was planned for December 4, 2026, so I do not treat any user needs or usability outcomes as validated findings yet.</p>
+    </div>
+
+    <h3>3.1 Technical feasibility research</h3>
+    <p>Before implementing the app, I investigated 2 APIs to understand what data was available and how it could support the experience.</p>
+  </div>
+
+  <div class="scroll" style="max-width:var(--col)">
+    <table>
+      <thead><tr><th>API</th><th>What it provides</th><th>Limits</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>GolfCore Course Data</td>
+          <td>Course name and city, region and coordinates, hole count and total par, architect and year built</td>
+          <td class="num">500 requests / month<br>10 requests / minute</td>
+        </tr>
+        <tr>
+          <td>Open-Meteo Forecast</td>
+          <td>Hourly weather forecasts, including <code>precipitation_probability</code>. No API key required for non-commercial use</td>
+          <td class="num">~16-day horizon</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col">
+    <h3>The technical insight that shaped the experience</h3>
+    <p>The two APIs returned information in different ways. GolfCore provided course coordinates, while Open-Meteo provided weather by hour.</p>
+    <p>As I wrote in the P2 proposal:</p>
+    <blockquote><p>The API returns weather information by hour rather than by golf tee time. This means my app needs to match the student's selected tee time to the corresponding hourly forecast.</p><cite>P2 proposal, data sources</cite></blockquote>
+    <p>This meant the app could not simply display a general daily forecast. It needed to match a student's tee time to the corresponding hourly forecast using the course's coordinates.</p>
+    <p>For example, a <strong>14:30</strong> tee time needed to read the <strong>14:00</strong> forecast row. I implemented timestamp matching rather than relying on the position of an item in the forecast list.</p>
+    <p>This was verified on November 29: a 14:30 tee time correctly returned the 14:00 forecast value of <strong>1%</strong>.</p>
+
+    <h3>API limits influenced the design</h3>
+    <p>GolfCore's free plan allows 500 requests per month. Calling the API every time someone refreshed the browse page would quickly use that quota. For example, a page displaying 3 posted tee times could use 3 requests per refresh.</p>
+    <p>I addressed this by introducing a course cache. Once a course's coordinates were retrieved, they could be saved and reused rather than requested again every time someone opened the page.</p>
+
+    <h3>3.2 Expert critique</h3>
+    <p>On November 28, 2026, our course instructor reviewed our P2 proposal and identified several areas that needed more clarity. The feedback challenged both the product's positioning and the details of the interaction.</p>
+    <p>Some of the most important feedback included:</p>
+    <blockquote><p>Who exactly is this for (new golfers? people whose friends don't play?), and why would they use this instead of the UW Golf Club meetup or a group chat?</p></blockquote>
+    <blockquote><p>"I'm interested" feels weaker than "Join" — what is your rationale for this design decision?</p></blockquote>
+    <blockquote><p>Your core screen is a tee-time card (course, time, rain chance, interest count), but the mockups don't show it yet.</p></blockquote>
+    <p>The instructor also encouraged us to differentiate the project through the data available from GolfCore:</p>
+    <blockquote><p>GolfCore gives holes and par, so the app could help new golfers find shorter, easier courses and a low-pressure way to say "I'd play too." Or make weather the center: is this a good golf day?</p></blockquote>
+    <p>Another critique raised an unresolved social design question:</p>
+    <blockquote><p>Your users might be students who don't know each other. After someone taps "I'm interested," how do they actually connect (where to meet, running late, cancelling), without sharing personal contact information on the app?</p></blockquote>
+
+    <h4>What I took from the critique</h4>
+    <p>The feedback helped me recognize that a working technical concept was not enough. The experience needed to communicate its value clearly, and the mockups needed to show the actual information students would use to make decisions.</p>
+    <p>It also exposed a gap between expressing interest and making an actual plan. I kept this as an open design problem rather than assuming the interest button solved the entire coordination process.</p>
+
+    <h3>3.3 Planned usability testing</h3>
+    <p>The next research step was a usability test planned for <strong>Friday, December 4, 2026</strong>, with 3 UW student golfers recruited at the UW Golf Club range meetup. Participants had not yet been confirmed.</p>
+  </div>
+
+  <div class="scroll" style="max-width:var(--col)">
+    <table>
+      <thead><tr><th>Planned participant profile</th><th>What I wanted to learn</th></tr></thead>
+      <tbody>
+        <tr><td>A relatively new golfer</td><td>Whether the tee-time card and rain chance are easy to understand</td></tr>
+        <tr><td>A club regular</td><td>Whether posting a round outside the meetup adds value</td></tr>
+        <tr><td>A student who often cannot find a free friend</td><td>Whether a specific time and interest count make finding a round easier</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col">
+    <h4>Planned tasks</h4>
+    <ol>
+      <li>Find a round you would consider playing.</li>
+      <li>Explain how the weather affects your choice.</li>
+      <li>Add and then remove your interest.</li>
+      <li>Tell us what you expect to happen after you express interest.</li>
+    </ol>
+    <h4>Success criteria defined in advance</h4>
+    <ul>
+      <li>At least 2 of 3 participants can find a tee time and express interest without help.</li>
+      <li>At least 2 of 3 understand what the interest count means.</li>
+      <li>All 3 can identify the course, tee time, and rain chance on a post.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="defining">
+  <div class="head"><span class="hole">04</span><h2>Defining the Problem</h2></div>
+  <div class="col">
+    <p class="lede">After reviewing the project requirements, technical research, and instructor critique, I refined the problem into 5 design insights.</p>
+
+    <div class="insight">
+      <span class="n">Insight 1</span>
+      <h3 style="margin-top:0">The missing information is whether someone else wants to play.</h3>
+      <p>Tee-time availability is already public on course booking websites. What is missing is a lightweight way for another student to signal interest before making a firm commitment.</p>
+      <p>This led to the idea of an interest toggle rather than a traditional booking or reservation system.</p>
+    </div>
+
+    <div class="insight">
+      <span class="n">Insight 2</span>
+      <h3 style="margin-top:0">Weather can influence the decision.</h3>
+      <p>Weather became a key part of the experience after the instructor critique. As documented in our project progress:</p>
+      <blockquote><p>Weather helps a student decide whether that time works for them. For example, someone might skip a round with a 70% chance of rain and look for another time.</p></blockquote>
+      <p>Rather than storing weather forecasts, the app fetches them live when displaying each card.</p>
+    </div>
+
+    <div class="insight">
+      <span class="n">Insight 3</span>
+      <h3 style="margin-top:0">Expressing interest is different from joining.</h3>
+      <blockquote><p>We kept "I'm interested" because it lets someone say they might play before making a firm plan. It does not reserve a tee time or confirm attendance. A second click removes that interest.</p></blockquote>
+      <p>A student browsing rounds with people they may not know might not be ready to commit immediately. A reversible, low-commitment action gives them a way to show interest without implying that a plan is confirmed.</p>
+    </div>
+
+    <div class="insight">
+      <span class="n">Insight 4</span>
+      <h3 style="margin-top:0">Collect as little personal information as possible.</h3>
+      <p>The instructor's privacy feedback revealed a contradiction in our original data model. It included student names and IDs, even though the project did not need full user accounts.</p>
+      <p>I moved toward a thinner identity model: no accounts, names, emails, or real student IDs. Instead, the app uses a random per-browser session ID to distinguish interactions.</p>
+    </div>
+
+    <div class="insight">
+      <span class="n">Insight 5</span>
+      <h3 style="margin-top:0">Technical limits can become design decisions.</h3>
+      <p>The 500-request monthly GolfCore limit made caching necessary. Since course coordinates do not change, the app saves a found course in <code>courses.json</code> and reuses it.</p>
+    </div>
+
+    <h3>Design opportunities</h3>
+    <p>These insights led to 4 design opportunities:</p>
+    <ol>
+      <li><strong>Make rounds comparable at a glance.</strong> Put the course, date and time, rain chance, and interest count together on one card.</li>
+      <li><strong>Lower the commitment barrier.</strong> Make expressing interest anonymous and reversible.</li>
+      <li><strong>Keep the experience current.</strong> Update interest counts without requiring a page reload.</li>
+      <li><strong>Design for failure.</strong> If a weather lookup fails, keep the posted tee time visible instead of hiding the entire card.</li>
+    </ol>
+
+    <div class="note">
+      <span class="tag">Reframed problem statement</span>
+      <p>GolfFinderUW helps UW students whose friends don't play golf find a posted round that fits their schedule and check the rain chance before expressing interest.</p>
+    </div>
+  </div>
+
+  <figure>
+    <div class="frame"><img src="images/data-model.png" alt="The original P2 data model table listing five nouns — Course, Student, TeeTimePost, Interest and Weather — with the fields each one holds, whether it is saved, and how they relate to each other."></div>
+    <figcaption>The data model from the proposal. Moving to implementation, I removed the Student entity and its names and IDs, replaced student identity with a random browser session ID, and dropped an address field that GolfCore did not provide.</figcaption>
+  </figure>
+</section>
+
+<section id="exploring">
+  <div class="head"><span class="hole">05</span><h2>Exploring Ideas</h2></div>
+  <div class="col">
+    <h3 style="margin-top:0">5.1 Exploring three concepts</h3>
+    <p>Before settling on GolfFinderUW, I explored 3 possible concepts with my teammate. Each followed a similar structure: a student posts an activity, other students express interest, and external data provides useful context.</p>
+  </div>
+
+  <div class="scroll" style="max-width:var(--col)">
+    <table>
+      <thead><tr><th>Concept</th><th>Problem</th><th>Data sources</th></tr></thead>
+      <tbody>
+        <tr><td>GolfFinderUW</td><td>Can't find anyone free to golf with</td><td>GolfCore + Open-Meteo</td></tr>
+        <tr><td>UWstudbud</td><td>Easier to focus when someone else is at the table working</td><td>UW Libraries hours table + UW campus buildings API</td></tr>
+        <tr><td>UrideWme</td><td>Want to get to a park on the weekend without a car</td><td>Seattle Parks dataset + King County Metro GTFS</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <div class="frame"><img src="images/concepts.png" alt="Three mobile app drafts side by side: GolfinderUW showing a grid of course cards, UWstudbud showing a calendar and a study-room request, and UrideWme showing park cards with a bus search."></div>
+    <figcaption>Three initial app concepts explored during P1. GolfFinderUW was selected for further development.</figcaption>
+  </figure>
+
+  <div class="col">
+    <h3>5.2 Mapping the user flow</h3>
+    <p>My first golf user flow started with:</p>
+    <p><strong>Home → Select a date → Loading → Browse courses → Select a tee time and tap "I'm interested" → See updated count → Decide whether to join the round → Thank You page.</strong></p>
+    <p>I also included error and empty states from the beginning:</p>
+    <ul>
+      <li><strong>Weather unavailable:</strong> tee times remain visible even if weather cannot load.</li>
+      <li><strong>No tee times posted:</strong> show an empty state with an option to add a tee time.</li>
+    </ul>
+  </div>
+
+  <figure>
+    <div class="frame" style="overflow-x:auto"><img src="images/flow-golf.png" alt="The GolfFinderUW user flow diagram: Home Page leads to Select a date, then a loading state, then browse golf courses, select a tee time and tap I'm interested, see the updated number of interested students, and a decision diamond for joining the round leading to a Thank You page. Two red branches show weather unavailable and an empty state."></div>
+    <figcaption>Initial GolfFinderUW user flow, including the browse, interest, empty, and weather-error paths.</figcaption>
+  </figure>
+
+  <div class="pair">
+    <figure>
+      <div class="frame" style="overflow-x:auto"><img src="images/flow-library.png" alt="User flow diagram for the UWstudbud library study-buddy concept."></div>
+      <figcaption>UWstudbud flow.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame" style="overflow-x:auto"><img src="images/flow-park.png" alt="User flow diagram for the UrideWme park and bus concept."></div>
+      <figcaption>UrideWme flow.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col">
+    <h3>5.3 Developing the mockups</h3>
+    <p>For P2, I created mockups covering 4 mobile screens:</p>
+    <ol>
+      <li>Loading</li>
+      <li>Browse courses, with a grid of course cards</li>
+      <li>Course detail, with date/time/location chips and interaction buttons</li>
+      <li>Date and time picker, with a "Create Tee Time" action</li>
+    </ol>
+  </div>
+
+  <figure>
+    <div class="frame" style="overflow-x:auto"><img src="images/mockups.png" alt="Four mobile mockup screens for GolfinderUW: a loading screen, a browse screen with a grid of course photos, a course detail screen with View details, Join and I'm Interested buttons, and a date and time picker with a Create Tee Time button."></div>
+    <figcaption>Early mobile mockups exploring the browsing, course detail, and tee-time creation experience.</figcaption>
+  </figure>
+
+  <div class="col">
+    <p>However, the instructor critique revealed important gaps:</p>
+    <ul>
+      <li>Leftover headers from the other two P1 concepts were still visible above the frames.</li>
+      <li>The third screen showed both "Join" and "I'm interested" without explaining the difference.</li>
+      <li>The first step of the flow — choosing a date — was not shown.</li>
+      <li>None of the screens showed the weather, even though rain probability became a core feature.</li>
+      <li>The course grid used generic stock course photos instead of the real card the app would render.</li>
+    </ul>
+    <p>The instructor summarized the central issue:</p>
+    <blockquote><p>Your core screen is a tee-time card (course, time, rain chance, interest count), but the mockups don't show it yet.</p></blockquote>
+    <p>This changed how I thought about the mockups. A screen can look complete without actually communicating the product's most important value.</p>
+
+    <h3>5.4 Revising the data model</h3>
+    <p>I also refined the data model as I moved from the proposal to implementation.</p>
+    <p>The original P2 model included a Student entity with names and IDs. By HW6, I removed <code>students.json</code>, replaced real student identity with a random browser session ID, and removed an address field that GolfCore did not provide.</p>
+    <p>The interest model remained unchanged between proposal and implementation. This refinement helped align the data structure with what the app actually needed.</p>
+
+    <h3>5.5 Mapping the system flow</h3>
+    <p>I created a hand-drawn system flow diagram for HW6, following the assignment requirement to draw it without AI. The diagram showed 7 steps in a browse request:</p>
+    <ol>
+      <li>The user opens the browser page.</li>
+      <li>The app loads the saved records.</li>
+      <li>The app resolves the course through GolfCore.</li>
+      <li>The app requests the hourly forecast from Open-Meteo.</li>
+      <li>Newly found course information is saved to the cache.</li>
+      <li>Flask renders the template with the post, course, and weather data.</li>
+      <li>The user sees the course, city, date/time, rain percentage, interest count, and button.</li>
+    </ol>
+  </div>
+
+  <figure>
+    <div class="frame"><img src="images/system-flow.jpg" alt="A hand-drawn system flow diagram on paper with seven numbered boxes tracing a browse request, a box on the right listing the three JSON files with load and save arrows, and a dashed failure path down the left margin reading API fail equals no weather."></div>
+    <figcaption>Hand-drawn system flow tracing how course data, weather information, and saved posts come together to render a tee-time card. Every arrow is labeled with the variable it carries, and the dashed path on the left shows what happens when a lookup fails.</figcaption>
+  </figure>
+</section>
+
+<section id="solution">
+  <div class="head"><span class="hole">06</span><h2>The Solution</h2></div>
+  <div class="col">
+    <h3 style="margin-top:0">A working prototype that brings four decisions together.</h3>
+    <p>GolfFinderUW became a working Flask web app. Its core interface is a tee-time card that helps students answer four questions at once:</p>
+    <ul>
+      <li><strong>Where?</strong> The course and city.</li>
+      <li><strong>When?</strong> The date and tee time.</li>
+      <li><strong>Will it rain?</strong> The hourly rain probability.</li>
+      <li><strong>Does anyone else want to play?</strong> The interest count.</li>
+    </ul>
+
+    <h3>6.1 Posting a tee time</h3>
+    <p>A student enters a course name, date, and time through the posting form. Flask validates the input before saving the post.</p>
+  </div>
+
+  <figure style="max-width:var(--col)">
+    <div class="frame"><img src="images/post-form.png" alt="The Post a tee time form with fields for course name, date, and time, and a Create tee time button."></div>
+    <figcaption>Students can post a course and tee time they found elsewhere.</figcaption>
+  </figure>
+
+  <div class="col">
+    <h3>6.2 Browsing posted rounds</h3>
+    <p>The browse page displays posted rounds with the official course name, city, date/time, rain probability, and interest count.</p>
+  </div>
+
+  <figure>
+    <div class="frame"><img src="images/cards.png" alt="Two tee-time cards. Jefferson Park Golf Course on December 5 at 14:00 in Seattle with a 32 percent chance of rain and 1 interested student. Jackson Park Golf Course on November 29 at 20:00 in Seattle with an 87 percent chance of rain and 0 interested students."></div>
+    <figcaption>Each tee-time card brings course, schedule, weather, and interest information together so students can compare rounds. The course names and cities come from GolfCore; the rain percentages are live hourly values from Open-Meteo.</figcaption>
+  </figure>
+
+  <div class="col">
+    <h3>6.3 Expressing and removing interest</h3>
+    <p>Students can express interest in a round without committing to a confirmed booking. Clicking the button adds an interest record and updates the count.</p>
+  </div>
+
+  <div class="pair">
+    <figure>
+      <div class="frame"><img src="images/interest-added.png" alt="A tee-time card after expressing interest: the count reads 2 interested and the button reads Remove interest."></div>
+      <figcaption>After expressing interest, the count increases and the button changes to "Remove interest."</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="images/interest-removed.png" alt="The same tee-time card after removing interest: the count reads 1 interested and the button reads I'm interested."></div>
+      <figcaption>Interest is reversible. Students can remove their interest, and the count updates accordingly.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col">
+    <h3>6.4 Live updates and technical decisions</h3>
+    <p>The app uses vanilla JavaScript to poll the count endpoint every 2 seconds. Other open pages can see the updated count without refreshing.</p>
+    <p>The prototype also includes several reliability and data-handling decisions:</p>
+    <ul>
+      <li>Course caching reduces repeated GolfCore requests.</li>
+      <li>Weather failures do not hide posted tee times.</li>
+      <li>Invalid and duplicate posts are rejected.</li>
+      <li>JSON saves use an atomic write process.</li>
+      <li>Corrupt JSON files are reported rather than overwritten.</li>
+      <li>No real student names, emails, or IDs are stored.</li>
+    </ul>
+
+    <h3>6.5 Verification results</h3>
+    <p>I verified the complete flow end to end on November 29, 2026.</p>
+  </div>
+
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Test</th><th>Verified result</th></tr></thead>
+      <tbody>
+        <tr><td>Post "West Seattle"</td><td>GolfCore resolved the official name; Open-Meteo returned 4% at 11:00</td></tr>
+        <tr><td>Jefferson Park, Dec 5, 2026 at 14:00</td><td>5% chance of rain</td></tr>
+        <tr><td>Jackson Park, Nov 29, 2026 at 20:00</td><td>49% chance of rain</td></tr>
+        <tr><td>14:30 tee time</td><td>Correctly matched the 14:00 forecast row and returned 1%</td></tr>
+        <tr><td>Empty course name</td><td><code>400</code> — "Enter a course name of 1–120 characters."</td></tr>
+        <tr><td>Past date</td><td><code>400</code> — "Choose a future tee time."</td></tr>
+        <tr><td>Duplicate post</td><td><code>409</code> — "That tee time is already posted."</td></tr>
+        <tr><td>Unknown course</td><td>Card still rendered; weather displayed "Weather unavailable"</td></tr>
+        <tr><td>Forecast beyond ~16 days</td><td>Weather displayed "Weather unavailable"; tee time remained visible</td></tr>
+        <tr><td>Corrupt JSON file</td><td><code>503</code> with a readable message; file was not overwritten</td></tr>
+        <tr><td>Server restart</td><td>Interest remained saved</td></tr>
+        <tr><td>Automated test suite</td><td>6/6 passing</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col">
+    <h3>6.6 System architecture</h3>
+    <p>The prototype uses Flask for application routes, validation, and data handling; GolfCore for course information; Open-Meteo for hourly weather; JSON files for storage; and vanilla JavaScript for live interest-count updates.</p>
+  </div>
+
+  <div class="scroll" style="max-width:var(--col)">
+    <table>
+      <thead><tr><th>File</th><th>Responsibility</th></tr></thead>
+      <tbody>
+        <tr><td><code>app.py</code></td><td>Routes, validation, JSON load/save, session identity</td></tr>
+        <tr><td><code>api.py</code></td><td>GolfCore and Open-Meteo calls</td></tr>
+        <tr><td><code>templates/index.html</code></td><td>Tee-time cards and posting form</td></tr>
+        <tr><td><code>static/counts.js</code></td><td>Two-second count polling</td></tr>
+        <tr><td><code>tests/test_interest.py</code></td><td>6 automated tests</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col">
+    <div class="note">
+      <span class="tag">Current prototype limitation</span>
+      <p>The interface is functional but still uses system fonts and plain borders. Visual styling was not the focus of the HCI programming checkpoint. The current screenshots show working functionality rather than a finished visual design.</p>
+    </div>
+  </div>
+</section>
+
+<section id="reflection">
+  <div class="head"><span class="hole">07</span><h2>Reflection</h2></div>
+  <div class="col">
+    <p class="lede">Building GolfFinderUW taught me that a working feature is only one part of a successful user experience. The decisions behind the feature — what information to show, what to leave out, and what happens when something fails — matter just as much.</p>
+
+    <h3>What I learned</h3>
+
+    <div class="insight">
+      <span class="n">01</span>
+      <h3 style="margin-top:0">A data model makes promises about data that may not exist.</h3>
+      <p>My original P2 model included an <code>address</code> field for courses, but GolfCore did not return an address. It also included a <code>students.json</code> file with names, even though the app did not need that information.</p>
+      <p>Writing the data model before making real API calls meant I specified fields that could not exist. In future projects, I would make at least one real request to every endpoint before finalizing the data model.</p>
+    </div>
+
+    <div class="insight">
+      <span class="n">02</span>
+      <h3 style="margin-top:0">Mockups need to show the product's actual value.</h3>
+      <p>I created 4 mobile mockup screens, but none showed the weather information that eventually became one of the most important parts of the experience.</p>
+      <p>The screens looked complete, but they did not communicate the core idea. The instructor critique helped me recognize that visual completeness and design completeness are not the same thing.</p>
+    </div>
+
+    <div class="insight">
+      <span class="n">03</span>
+      <h3 style="margin-top:0">Designing failure states early paid off.</h3>
+      <p>The idea that weather could be unavailable while tee times remained visible appeared in the first P1 flow sketch. It continued through the proposal, success criteria, implementation, and test suite.</p>
+    </div>
+
+    <div class="insight">
+      <span class="n">04</span>
+      <h3 style="margin-top:0">Technical constraints can become design constraints.</h3>
+      <p>The 500-request monthly GolfCore limit led to course caching and a more efficient system. A technical limitation became a decision that affected page loading and the experience of browsing rounds.</p>
+    </div>
+
+    <div class="insight">
+      <span class="n">05</span>
+      <h3 style="margin-top:0">A weaker commitment can be a better interaction.</h3>
+      <p>The decision to use "I'm interested" instead of "Join" initially seemed like a small wording choice. The instructor critique pushed me to explain the difference.</p>
+      <p>I realized that students browsing rounds with people they might not know may not be ready to commit. A reversible, anonymous signal lowers the commitment required to participate.</p>
+    </div>
+
+    <div class="insight">
+      <span class="n">06</span>
+      <h3 style="margin-top:0">Verifying AI-generated code is part of the work.</h3>
+      <p>I used AI-assisted code during implementation, but I did not treat generated output as automatically correct. I checked both APIs live, verified that a 14:30 tee time read the 14:00 forecast, deliberately tested API failures, and copied the project into a clean folder to check that my teammate could run it using <code>requirements.txt</code>.</p>
+    </div>
+
+    <h3>What I would improve next</h3>
+    <p>The project is still in progress. These are the areas I would focus on before calling the experience complete.</p>
+    <ol>
+      <li><strong>Run the planned usability test.</strong> The 3 usability sessions are planned, but no participant findings are available yet.</li>
+      <li><strong>Solve the "now what?" problem.</strong> After someone taps "I'm interested," the current prototype does not help students agree on where to meet, communicate that they are running late, or cancel.</li>
+      <li><strong>Replace typed course names with course selection.</strong> The posting form currently accepts a free-text course name. I would replace it with a course picker backed by GolfCore and store posts using a stable <code>courseId</code>.</li>
+      <li><strong>Add date-based browsing.</strong> The current page shows all posts, including past ones.</li>
+      <li><strong>Explore more of GolfCore's data.</strong> Hole count, par, year built, and architect could help students explore different courses.</li>
+      <li><strong>Improve the visual design.</strong> I would develop a more polished visual system and refine the tee-time card so the course, time, weather, and interest information are easy to scan.</li>
+      <li><strong>Revisit session identity.</strong> The current approach has limitations: two tabs in the same browser count as one person, clearing cookies loses interests, and the same person using a laptop and phone counts twice.</li>
+    </ol>
+
+    <h3>Current limitations</h3>
+    <p>GolfFinderUW is a working local prototype, not a production booking platform.</p>
+    <ul>
+      <li>It runs as a single-process local application.</li>
+      <li>It uses JSON files instead of a database.</li>
+      <li>It does not book, reserve, or verify tee times.</li>
+      <li>Interest counts represent browser sessions, not verified people.</li>
+    </ul>
+
+    <div class="note">
+      <span class="tag">The biggest takeaway</span>
+      <p>I learned to look beyond whether a feature works and ask whether it communicates the right value, respects the user's expectations, and still works when something goes wrong. GolfFinderUW is still evolving, but the process of refining the problem, responding to critique, and testing technical assumptions has shaped how I approach interaction design.</p>
+    </div>
+  </div>
+
+  <h3 style="max-width:var(--col)">Project numbers at a glance</h3>
+  <div class="card-strip">
+    <div class="stat"><b>3 → 1</b><span>Initial concepts explored, then taken forward</span></div>
+    <div class="stat"><b>2</b><span>Live APIs integrated</span></div>
+    <div class="stat"><b>3</b><span>JSON data stores</span></div>
+    <div class="stat"><b>4</b><span>Application routes</span></div>
+    <div class="stat"><b>6/6</b><span>Automated tests passing</span></div>
+    <div class="stat"><b>500</b><span>GolfCore requests per month</span></div>
+    <div class="stat"><b>10</b><span>GolfCore requests per minute</span></div>
+    <div class="stat"><b>~16</b><span>Days of forecast coverage</span></div>
+    <div class="stat"><b>2s</b><span>Between live interest-count refreshes</span></div>
+    <div class="stat"><b>3 × 3</b><span>Planned usability testers, distinct profiles</span></div>
+    <div class="stat"><b>6</b><span>Success criteria defined before building: 3 code, 3 people</span></div>
+    <div class="stat"><b>1</b><span>Data field removed because the API did not return it</span></div>
+    <div class="stat"><b>1</b><span>Data entity removed for privacy (<code>students.json</code>)</span></div>
+  </div>
+</section>
+
+<footer class="col">
+  <p>GolfFinderUW — HCDE 310, University of Washington, Autumn 2026. Built with a teammate; my contributions are listed in the Overview. The project is an in-progress course prototype, not a production service.</p>
+</footer>
+</main>

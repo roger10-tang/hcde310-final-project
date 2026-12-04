@@ -1,0 +1,3 @@
+Testing with people: the 3 people from your audience who tried it (how they're in your audience, not their names), what you asked them to do, what you saw, and one change you made because of it.
+Run check: who outside your team ran it on their own computer from your README, where they got stuck, and what you fixed. The teaching team will run it the same way.
+Tests: your 4+ checks with pass/fail; the pytest tests are in test_app.py
