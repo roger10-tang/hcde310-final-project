@@ -1,7 +1,5 @@
 # GolfFinderUW
 
-See the [P3 README](P3/README.md) for the final project write-up and current setup steps.
-
 GolfFinderUW is for UW student golfers who want to play at a time when their friends are not free, including rounds outside the regular club meetup. The cards put the course, time, rain chance and interest count together so students can compare plans.
 
 Students can post a tee time, add or remove interest, and see the saved count. Each posted tee time also shows the course's official name and city from GolfCore and the chance of rain at that hour from Open-Meteo when the lookups succeed. "I'm interested" means someone might play; it does not reserve a tee time or confirm attendance. Meeting and cancellation arrangements still need to be added.

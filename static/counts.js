@@ -11,13 +11,6 @@ async function refreshCounts() {
       card.querySelector("[data-count]").textContent = state.count;
       const button = card.querySelector("[data-interest]");
       button.textContent = state.interested ? "Remove interest" : "I'm interested";
-      button.disabled = state.closed && !state.interested;
-      card.querySelector("[data-recruitment-status]").hidden = !state.closed;
-      const action = card.querySelector("[data-recruitment-action]");
-      if (action) {
-        action.value = state.closed ? "open" : "closed";
-        action.textContent = state.closed ? "Reopen recruitment" : "Close recruitment";
-      }
       button.setAttribute("aria-pressed", String(state.interested));
     });
     status.textContent = "";
