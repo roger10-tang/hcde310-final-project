@@ -74,9 +74,10 @@ def create_app(data_dir=None, secret_key=None, lookup=None):
             if not secrets.compare_digest(token, session.get("formToken", "")):
                 return "Please reload the page and try again.", 400
 
-    def post_state(post_id, interests):
-        matches = [row for row in interests if row.get("postId") == post_id]
+    def post_state(post, interests):
+        matches = [row for row in interests if row.get("postId") == post["postId"]]
         return {
+            "closed": post.get("closed", False),
             "count": len(matches),
             "interested": any(row.get("studentId") == session["studentId"] for row in matches),
         }
@@ -111,7 +112,7 @@ def create_app(data_dir=None, secret_key=None, lookup=None):
             posts = load_records("tee-times.json")
             interests = load_records("interests.json")
             cached = load_records("courses.json")
-        states = {post["postId"]: post_state(post["postId"], interests) for post in posts}
+        states = {post["postId"]: post_state(post, interests) for post in posts}
         # call the APIs outside the lock so a slow API cannot block another request.
         known = {row["courseName"].casefold(): row for row in cached}
         added = []
@@ -159,17 +160,37 @@ def create_app(data_dir=None, secret_key=None, lookup=None):
             save_records("tee-times.json", posts)
         return redirect(url_for("index"), code=303)
 
+    @app.post("/posts/<post_id>/recruitment")
+    def set_recruitment(post_id):
+        status = request.form.get("status")
+        if status not in ("open", "closed"):
+            return "Choose a valid recruitment status.", 400
+        with file_lock:
+            posts = load_records("tee-times.json")
+            post = next((row for row in posts if row.get("postId") == post_id), None)
+            if post is None:
+                return "This tee time was not found.", 404
+            if post["studentId"] != session["studentId"]:
+                return "Only the organizer can change recruitment.", 403
+            post["closed"] = status == "closed"
+            save_records("tee-times.json", posts)
+        return redirect(url_for("index"), code=303)
+
     @app.post("/posts/<post_id>/interest")
     def toggle_interest(post_id):
         # the post ID comes from the URL; the student ID comes from the session.
         with file_lock:
             posts = load_records("tee-times.json")
-            if not any(post.get("postId") == post_id for post in posts):
+            post = next((row for row in posts if row.get("postId") == post_id), None)
+            if post is None:
                 return "This tee time was not found.", 404
             interests = load_records("interests.json")
             existing = next((row for row in interests if row.get("postId") == post_id
                              and row.get("studentId") == session["studentId"]), None)
             if existing is None:
+                if post.get("closed", False):
+                    flash("This round is closed to new interest.")
+                    return redirect(url_for("index"), code=303)
                 interests.append({"interestId": uuid4().hex, "postId": post_id,
                                   "studentId": session["studentId"]})
             else:
@@ -183,7 +204,7 @@ def create_app(data_dir=None, secret_key=None, lookup=None):
         with file_lock:
             posts = load_records("tee-times.json")
             interests = load_records("interests.json")
-        response = jsonify({post["postId"]: post_state(post["postId"], interests) for post in posts})
+        response = jsonify({post["postId"]: post_state(post, interests) for post in posts})
         response.headers["Cache-Control"] = "no-store"
         return response
 

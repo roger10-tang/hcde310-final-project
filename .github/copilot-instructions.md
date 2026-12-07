@@ -21,7 +21,8 @@ What a student can do today, all on one page:
 - Post a tee time they found on a golf course booking website, by typing a course name, date and time into the form.
 - See every posted tee time with the course's official name and city from GolfCore, the date and time, the chance of rain at that hour, and how many students are interested.
 - Tap "I'm interested" to add their interest, and tap the same button again to remove it.
-- Watch the interest counts change every two seconds without reloading the page.
+- Watch interest counts and recruitment status update every two seconds.
+- Close or reopen recruitment for a tee time you posted.
 
 We use:
 - GolfCore Course Data API for course names, cities and coordinates.
@@ -31,15 +32,15 @@ We use:
 GolfCore provides course information, not live tee time availability. Open-Meteo provides forecasts, not tee times. Students supply the tee times themselves. GolfCore requires an API key as of December 4, 2026; it goes in `.env` as `GOLFCORE_API_KEY`, copied from `.env.example`, and `app.py` reads it with python-dotenv.
 
 ## How the code is laid out
-- `app.py` — `create_app()` builds the app. Routes: `GET /` (the page), `POST /posts` (the posting form), `POST /posts/<post_id>/interest` (add or remove this session's interest), `GET /counts` (JSON counts for the page to poll).
+- `app.py` — `create_app()` builds the app. Routes: `GET /` (the page), `POST /posts` (the posting form), `POST /posts/<post_id>/interest` (add or remove this session's interest), `POST /posts/<post_id>/recruitment` (organizer closes or reopens recruitment), `GET /counts` (JSON counts and status for the page to poll).
 - `api.py` — `find_course()` returns a course dict, `MISSING` when GolfCore has no such course, or `None` when GolfCore could not be reached. `rain_chance()` returns a percent for the tee time's hour, or `None`.
 - `templates/index.html` — the page. `static/counts.js` — polls `/counts` every two seconds.
 - `data/tee-times.json`, `data/interests.json`, `data/courses.json` — saved records and the course cache. `data/.session-key` holds the local Flask session key. Keep `data/`, `.venv/` and `.env` local; never commit them.
-- `tests/test_interest.py` — six checks: saved interest survives a restart, two sessions stay separate, and the app handles a missing file, broken JSON, bad post input and a missing form token. `conftest.py` sets `GOLFFINDER_OFFLINE=1`, so the tests never reach the network and spend no API quota.
+- `tests/test_app.py` — eight checks covering saved interest, separate sessions, storage and input failures, form tokens, and organizer recruitment controls. `conftest.py` sets `GOLFFINDER_OFFLINE=1`, so the tests never reach the network and spend no API quota.
 
 ## Rules in the code, please keep them
 - Interest counts are calculated from the saved interest records. Never save a second independent count in a post.
-- Both POST forms send the session's `formToken` as a hidden input and the request is rejected without it.
+- All POST forms send the session's `formToken` as a hidden input and the request is rejected without it.
 - A failed GolfCore or Open-Meteo lookup never hides a posted tee time. Without coordinates or a forecast, show "Weather unavailable."
 - A found course, and a name GolfCore says it does not have, are both remembered in `courses.json`, so the free quota is spent once per course instead of on every page load. An unreachable GolfCore is not cached, so it is tried again.
 - Unreadable or unwritable saved data returns 503 and is left alone rather than overwritten.
@@ -48,12 +49,12 @@ GolfCore provides course information, not live tee time availability. Open-Meteo
 ## Our data model
 `studentId` is a random browser session ID for this prototype, not a real UW student ID. We do not use `students.json` and we do not save names, phone numbers, email addresses or other personal contact details. Counts represent browser sessions, not verified individual people, and tabs in the same browser share one identity. The same session ID identifies the poster.
 
-A post stores `postId`, `courseName`, `studentId`, `date` and `time`. An interest stores `interestId`, `postId` and `studentId`. A cached course stores `courseName`, `name`, `city`, `lat` and `lng`. We dropped the `address` field from the P2 sketch because the course response we use does not return it.
+A post stores `postId`, `courseName`, `studentId`, `date`, `time` and an optional `closed` flag. Older posts start with recruitment open. An interest stores `interestId`, `postId` and `studentId`. A cached course stores `courseName`, `name`, `city`, `lat` and `lng`. We dropped the `address` field from the P2 sketch because the course response we use does not return it.
 
 "I'm interested" expresses an initial willingness to play. It does not reserve a booking or confirm attendance. There is one interest action, not separate "Join" and "I'm interested" buttons.
 
 ## Where the project stands
-We tested with three UW student golfers on December 4, 2026. The results are in `P3/testing.md`.
+We tested with three UW student golfers. The results are in `P3/testing.md`.
 
 These things from our earlier plan were not built, and `P3/README.md` lists them as next steps. Don't assume they exist:
 - There is no date-based browse page and no date filtering. The one page shows every post, past ones included.

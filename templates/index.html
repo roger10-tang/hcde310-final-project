@@ -32,11 +32,19 @@
           Weather unavailable
         {%- endif -%}
       </p>
+      {% set state = states[post.postId] %}
+      <p data-recruitment-status{% if not state.closed %} hidden{% endif %}>Recruitment closed</p>
       <p><span data-count>{{ states[post.postId].count }}</span> interested</p>
       <form action="{{ url_for('toggle_interest', post_id=post.postId) }}" method="post">
         <input type="hidden" name="formToken" value="{{ session.formToken }}">
-        <button type="submit" data-interest aria-pressed="{{ 'true' if states[post.postId].interested else 'false' }}">{{ 'Remove interest' if states[post.postId].interested else "I'm interested" }}</button>
+        <button type="submit" data-interest aria-pressed="{{ 'true' if state.interested else 'false' }}"{% if state.closed and not state.interested %} disabled{% endif %}>{{ 'Remove interest' if state.interested else "I'm interested" }}</button>
       </form>
+      {% if post.studentId == session.studentId %}
+        <form action="{{ url_for('set_recruitment', post_id=post.postId) }}" method="post">
+          <input type="hidden" name="formToken" value="{{ session.formToken }}">
+          <button type="submit" name="status" data-recruitment-action value="{{ 'open' if state.closed else 'closed' }}">{{ 'Reopen recruitment' if state.closed else 'Close recruitment' }}</button>
+        </form>
+      {% endif %}
     </article>
   {% else %}
     <p>No tee times posted yet. Add one below.</p>

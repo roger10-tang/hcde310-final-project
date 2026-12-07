@@ -21,6 +21,7 @@ This brings course information, weather forecasts, and player interest together 
 - **Web application:** Accessible through a browser without installing an app.
 - **Automatic updates:** Weather loads when the page opens, while interest counts refresh every two seconds.
 - **Low-pressure interaction:** "I'm interested" lets students express and remove interest without committing to a round.
+- **Organizer control:** A poster can close recruitment once the group is full or reopen it when a spot becomes available.
 - **Privacy:** No accounts or personal information are collected. Random browser session IDs distinguish users.
 - **Error handling:** Posts remain visible when APIs fail. Invalid or duplicate posts are rejected, and failed requests display clear messages.
 
@@ -68,28 +69,32 @@ Interest counts update across different browser sessions within two seconds. Cou
    ```
 6. Open http://127.0.0.1:5050 in your browser.
 
-Run tests with:
+The app is running once this page opens.
+
+### Run automated tests (optional for setup)
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-**Deployment:** Not currently deployed; runs locally.
+**Deployment:** The app runs locally.
 
 ## 6. Handwritten vs. AI-Generated
 
 We developed the problem framing, design decisions, and feature specifications ourselves, while using Claude Code and ChatGPT to generate much of the implementation code. We tested the implementation against APIs and simulated failures.
 
-See ai_use.md under P3 for details.
+See [P3 AI Use](ai_use.md) for details.
+
+See [Testing](testing.md) for our user observations, setup check and automated results.
 
 ## 7. Limitations
 
-- **Limited course coverage/:** Course lookup currently only searches Seattle, excluding nearby courses.
+- **Limited course coverage:** Course lookup currently only searches Seattle, excluding nearby courses.
 - **Session-based users:** Interest counts represent browser sessions rather than verified individuals.
 - **Limited coordination:** Students can express interest but cannot message or organize meeting details.
 - **Limited API testing:** Automated tests use mocked responses and do not guarantee live API availability.
 
 ## 8. Next Steps
 
-1. **Add a course picker:** Support more courses and prevent spelling inconsistencies and failed lookups.
-2. **Improve coordination:** Use student testing feedback to determine what features are needed after expressing interest.
+1. **Add a course picker:** Show a verified course location in the picker so golfers can look up unfamiliar courses before expressing interest.
+2. **Improve coordination:** Explore a way for organizers to confirm who is playing once they close recruitment.
 3. **Add date-based browsing:** Separate or hide past rounds so students can focus on upcoming tee times.

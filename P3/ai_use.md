@@ -21,5 +21,12 @@ repository's Git history and file contents, and from our answers about who did t
 work. It asked before writing rather than guessing at entries it had no record of.
 
 
-## Reflection
+## Roger
 
+2026-12-06 — Codex drafted `P3/testing.md` from Roger's notes from three user sessions and a Mac mini setup check. Roger supplied the observations, including why a tester wanted to close a tee-time post and where the README confused the setup tester.
+
+Codex added the recruitment route and saved state in `app.py`, exposed the controls in `templates/index.html` and `static/counts.js`, moved the existing tests into `tests/test_app.py`, and added checks for the new behavior. It reviewed the diff against the starting commit and ran all eight automated checks. The new checks exercised the second-browser view, persistence after restart, the closed state, reopening, and requests from a different browser session. The API lookups were offline during those checks.
+
+Codex updated the P3 README and Copilot context to describe the current behavior and clarified that pytest is optional for users following the setup steps.
+
+## Reflection
