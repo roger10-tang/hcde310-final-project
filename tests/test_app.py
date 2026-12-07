@@ -9,8 +9,8 @@ def form_token(client):
         return browser["formToken"]
 
 
-def add_post(client):
-    response = client.post("/posts", data={"course": "Test course", "date": "2099-01-01",
+def add_post(client, course="Test course"):
+    response = client.post("/posts", data={"course": course, "date": "2099-01-01",
                                           "time": "10:00", "formToken": form_token(client)})
     assert response.status_code == 303
     return next(iter(client.get("/counts").get_json()))
@@ -93,3 +93,27 @@ def test_course_map_link_requires_coordinates(tmp_path):
     page = client.get("/").data
     assert b"View course on map" in page
     assert b"query=47.72,-122.32" in page
+
+
+def test_course_map_reuses_cached_official_name_without_matching_case(tmp_path):
+    client = create_app(tmp_path, "test-key").test_client()
+    add_post(client, "jefferson park golf course")
+    course = {
+        "courseName": "Jefferson Park",
+        "name": "Jefferson Park Golf Course",
+        "city": "Seattle",
+        "lat": 47.567648,
+        "lng": -122.306509,
+    }
+    miss = {
+        "courseName": "jefferson park golf course",
+        "name": "jefferson park golf course",
+        "city": None,
+        "lat": None,
+        "lng": None,
+    }
+    (tmp_path / "courses.json").write_text(json.dumps([course, miss]))
+
+    page = client.get("/").data
+    assert b"Jefferson Park Golf Course" in page
+    assert b"query=47.567648,-122.306509" in page

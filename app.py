@@ -81,6 +81,12 @@ def create_app(data_dir=None, secret_key=None, lookup=None):
             "interested": any(row.get("studentId") == session["studentId"] for row in matches),
         }
 
+    def remember_course(known, course):
+        for name in (course["courseName"], course["name"]):
+            key = name.casefold()
+            if key not in known or known[key]["lat"] is None:
+                known[key] = course
+
     def course_for(name, known, added):
         """Return the course for this name, asking GolfCore only the first time.
 
@@ -101,7 +107,7 @@ def create_app(data_dir=None, secret_key=None, lookup=None):
         else:
             record = {"courseName": name, "name": found["name"], "city": found["city"],
                       "lat": found["lat"], "lng": found["lng"]}
-        known[key] = record
+        remember_course(known, record)
         added.append(record)
         return record
 
@@ -113,7 +119,9 @@ def create_app(data_dir=None, secret_key=None, lookup=None):
             cached = load_records("courses.json")
         states = {post["postId"]: post_state(post["postId"], interests) for post in posts}
         # call the APIs outside the lock so a slow API cannot block another request.
-        known = {row["courseName"].casefold(): row for row in cached}
+        known = {}
+        for course in cached:
+            remember_course(known, course)
         added = []
         courses, weather = {}, {}
         for post in posts:
